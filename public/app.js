@@ -18,6 +18,7 @@ function settings() {
     autoplay: document.querySelector('#autoplay').checked
   };
 }
+
 function applyPreviewSettings() {
   const s = settings();
   document.querySelector('#preview-frame').style.setProperty('--accent', s.accent);
@@ -29,10 +30,16 @@ function applyPreviewSettings() {
   document.querySelector('#radius-value').textContent = `${s.radius}px`;
   document.querySelectorAll('.swatch').forEach(button => button.classList.toggle('selected', button.dataset.color.toLowerCase() === s.accent.toLowerCase()));
 }
+
 function setFile(file) {
   if (!file) return;
   if (!file.type.startsWith('video/')) {
     status.textContent = 'That file does not look like a video. Try MP4, MOV, or WebM.';
+    status.classList.add('error');
+    return;
+  }
+  if (file.size > 100 * 1024 * 1024) {
+    status.textContent = 'This video is larger than the 100 MB Vercel limit.';
     status.classList.add('error');
     return;
   }
@@ -45,9 +52,10 @@ function setFile(file) {
   document.querySelector('#upload-title').textContent = file.name;
   document.querySelector('#upload-subtitle').textContent = `${(file.size / (1024 * 1024)).toFixed(1)} MB · Click to change`;
   document.querySelector('#preview-filename').textContent = file.name;
-  status.textContent = 'Videos up to 500 MB · MP4, MOV, WebM';
+  status.textContent = 'Videos up to 100 MB · MP4, MOV, WebM';
   status.classList.remove('error');
 }
+
 fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
 ['dragenter', 'dragover'].forEach(event => dropZone.addEventListener(event, event => { event.preventDefault(); dropZone.classList.add('dragging'); }));
 ['dragleave', 'drop'].forEach(event => dropZone.addEventListener(event, event => { event.preventDefault(); dropZone.classList.remove('dragging'); }));
