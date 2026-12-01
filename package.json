@@ -2,7 +2,7 @@
   "name": "videolink",
   "version": "1.0.0",
   "private": true,
-  "description": "Add a video link and share a customizable embed link.",
+  "description": "Create customizable video embeds from YouTube, Vimeo, or direct video links.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

@@ -20,7 +20,7 @@
     <section class="intro">
       <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE VIDEO SHARING</div>
       <h1>Make a video.<br><span>Make it yours.</span></h1>
-      <p class="intro-copy">Paste a video link, style your player, and share it anywhere on the web.</p>
+      <p class="intro-copy">Paste a YouTube, Vimeo, or video file link, style your player, and share it anywhere on the web.</p>
       <div class="steps"><div class="step active"><span>01</span> Add link</div><i></i><div class="step"><span>02</span> Customize</div><i></i><div class="step"><span>03</span> Share</div></div>
       <div class="mini-note"><span class="sparkle">✳</span><span>One link. Everywhere.<small>Your video looks right at home on any site.</small></span></div>
     </section>
@@ -29,25 +29,25 @@
       <div class="workspace-top"><div><div class="card-kicker">VIDEO STUDIO</div><h2>Build your player</h2></div><span class="step-count">01 <b>/</b> 03</span></div>
       <div class="studio-grid">
         <div class="settings-column">
-          <label class="field-label" for="video-url">Direct video link</label>
-          <div class="url-box">
-            <span class="url-icon">🔗</span>
-            <input id="video-url" type="url" placeholder="https://example.com/video.mp4" autocomplete="url">
-          </div>
+          <label class="field-label" for="video-url">Video link</label>
+          <div class="url-box"><span class="url-icon" aria-hidden="true">↗</span><input id="video-url" type="url" placeholder="YouTube, Vimeo, or direct .mp4 URL" autocomplete="url"></div>
+          <label class="field-label" for="video-title" style="margin-top:12px">Player title</label>
+          <input id="video-title" class="title-input" type="text" value="My video" maxlength="100" placeholder="My video">
           <div class="field-label customize-label">Make it yours <span>PLAYER STYLE</span></div>
           <div class="color-row"><span>Accent color</span><label class="color-picker"><input id="accent" type="color" value="#a6f36a"><span id="accent-value">#A6F36A</span></label></div>
           <div class="color-swatches" aria-label="Color presets">
             <button type="button" class="swatch selected" data-color="#a6f36a" aria-label="Lime green"></button><button type="button" class="swatch" data-color="#7c8cff" aria-label="Periwinkle"></button><button type="button" class="swatch" data-color="#ff8e72" aria-label="Coral"></button><button type="button" class="swatch" data-color="#f5c451" aria-label="Yellow"></button><button type="button" class="swatch" data-color="#f385c5" aria-label="Pink"></button>
           </div>
           <div class="range-row"><label for="radius">Corner radius</label><span id="radius-value">12px</span></div>
-          <input id="radius" class="range" type="range" min="0" max="28" value="12" aria-label="Corner radius">
+          <input id="radius" class="range" type="range" min="0" max="48" value="12" aria-label="Corner radius">
           <div class="toggle-list">
             <label class="toggle-row"><span>Show video controls</span><input id="controls" type="checkbox" checked><span class="toggle"></span></label>
             <label class="toggle-row"><span>Loop video</span><input id="loop" type="checkbox"><span class="toggle"></span></label>
-            <label class="toggle-row"><span>Autoplay (muted)</span><input id="autoplay" type="checkbox"><span class="toggle"></span></label>
+            <label class="toggle-row"><span>Autoplay</span><input id="autoplay" type="checkbox"><span class="toggle"></span></label>
+            <label class="toggle-row"><span>Muted</span><input id="muted" type="checkbox"><span class="toggle"></span></label>
           </div>
           <button type="button" id="upload-button" class="primary-button"><span>Create share link</span><span>↗</span></button>
-          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Use a direct, public MP4, WebM, or MOV link</p>
+          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Supports YouTube, Vimeo, MP4, WebM, and OGG</p>
         </div>
         <div class="preview-column">
           <div class="preview-heading"><span>LIVE PREVIEW</span><span class="live-dot"></span></div>
@@ -63,7 +63,7 @@
         <div class="share-heading"><div><div class="card-kicker">READY TO GO</div><h3>Your player is ready</h3></div><span class="share-check">✓</span></div>
         <div class="share-field"><label for="share-link">SHARE LINK</label><div><input id="share-link" readonly><button type="button" class="copy-button" data-copy="share-link">Copy</button></div></div>
         <div class="share-field"><label for="embed-code">EMBED CODE</label><div class="embed-input"><textarea id="embed-code" readonly rows="2"></textarea><button type="button" class="copy-button" data-copy="embed-code">Copy</button></div></div>
-        <p class="share-footnote">Paste the embed code into your website to show your video player.</p>
+        <p class="share-footnote">Paste the iframe embed code into your website to show your customized player.</p>
       </section>
     </section>
     <footer>Made for sharing <span>✳</span></footer>
