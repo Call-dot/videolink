@@ -1,10 +1,9 @@
 const params = new URLSearchParams(location.search);
-const id = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
 const video = document.querySelector('#video');
 const shell = document.querySelector('#player-shell');
 const error = document.querySelector('#error');
 
-const isValidId = /^[a-f0-9]{24}$/.test(id);
+const src = params.get('src');
 const color = params.get('accent') || 'a6f36a';
 const radius = Number(params.get('radius'));
 
@@ -15,22 +14,15 @@ video.loop = params.get('loop') === 'true';
 video.muted = params.get('autoplay') === 'true';
 video.autoplay = params.get('autoplay') === 'true';
 
-async function loadVideo() {
-  if (!isValidId) {
-    error.hidden = false;
-    return;
-  }
-
-  try {
-    const response = await fetch(`/api/videos/${id}`);
-    if (!response.ok) throw new Error('Video not found');
-    const result = await response.json();
-    video.src = result.url;
-  } catch {
+try {
+  const url = new URL(src || '');
+  if (url.protocol === 'http:' || url.protocol === 'https:') {
+    video.src = url.href;
+  } else {
     error.hidden = false;
   }
-
-  video.addEventListener('error', () => { error.hidden = false; }, { once: true });
+} catch {
+  error.hidden = false;
 }
 
-loadVideo();
+video.addEventListener('error', () => { error.hidden = false; }, { once: true });

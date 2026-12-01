@@ -1,13 +1,10 @@
-const fileInput = document.querySelector('#video-file');
-const dropZone = document.querySelector('#drop-zone');
+const urlInput = document.querySelector('#video-url');
 const preview = document.querySelector('#preview-video');
 const emptyPreview = document.querySelector('#preview-empty');
 const accentInput = document.querySelector('#accent');
 const radiusInput = document.querySelector('#radius');
 const status = document.querySelector('#upload-status');
-const uploadButton = document.querySelector('#upload-button');
-let selectedFile = null;
-let localPreviewUrl = null;
+const createButton = document.querySelector('#upload-button');
 
 function settings() {
   return {
@@ -17,6 +14,15 @@ function settings() {
     loop: document.querySelector('#loop').checked,
     autoplay: document.querySelector('#autoplay').checked
   };
+}
+
+function isValidVideoUrl(value) {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 function applyPreviewSettings() {
@@ -31,74 +37,57 @@ function applyPreviewSettings() {
   document.querySelectorAll('.swatch').forEach(button => button.classList.toggle('selected', button.dataset.color.toLowerCase() === s.accent.toLowerCase()));
 }
 
-function setFile(file) {
-  if (!file) return;
-  if (!file.type.startsWith('video/')) {
-    status.textContent = 'That file does not look like a video. Try MP4, MOV, or WebM.';
+function updatePreview() {
+  const value = urlInput.value.trim();
+  if (!isValidVideoUrl(value)) {
+    status.textContent = 'Paste a direct public video URL beginning with https://';
     status.classList.add('error');
     return;
   }
-  if (file.size > 100 * 1024 * 1024) {
-    status.textContent = 'This video is larger than the 100 MB Vercel limit.';
-    status.classList.add('error');
-    return;
-  }
-  selectedFile = file;
-  if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-  localPreviewUrl = URL.createObjectURL(file);
-  preview.src = localPreviewUrl;
+
+  preview.src = value;
   preview.hidden = false;
   emptyPreview.hidden = true;
-  document.querySelector('#upload-title').textContent = file.name;
-  document.querySelector('#upload-subtitle').textContent = `${(file.size / (1024 * 1024)).toFixed(1)} MB · Click to change`;
-  document.querySelector('#preview-filename').textContent = file.name;
-  status.textContent = 'Videos up to 100 MB · MP4, MOV, WebM';
+  document.querySelector('#preview-filename').textContent = new URL(value).hostname;
+  status.textContent = 'Use a direct MP4, WebM, or MOV link';
   status.classList.remove('error');
 }
 
-fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
-['dragenter', 'dragover'].forEach(event => dropZone.addEventListener(event, event => { event.preventDefault(); dropZone.classList.add('dragging'); }));
-['dragleave', 'drop'].forEach(event => dropZone.addEventListener(event, event => { event.preventDefault(); dropZone.classList.remove('dragging'); }));
-dropZone.addEventListener('drop', event => setFile(event.dataTransfer.files[0]));
+urlInput.addEventListener('input', updatePreview);
+urlInput.addEventListener('paste', () => setTimeout(updatePreview, 0));
 accentInput.addEventListener('input', applyPreviewSettings);
 radiusInput.addEventListener('input', applyPreviewSettings);
 document.querySelectorAll('.toggle-row input').forEach(input => input.addEventListener('change', applyPreviewSettings));
 document.querySelectorAll('.swatch').forEach(button => button.addEventListener('click', () => { accentInput.value = button.dataset.color; applyPreviewSettings(); }));
 
-uploadButton.addEventListener('click', async () => {
-  if (!selectedFile) {
-    status.textContent = 'Choose a video first, then we’ll make your share link.';
+createButton.addEventListener('click', () => {
+  const videoUrl = urlInput.value.trim();
+  if (!isValidVideoUrl(videoUrl)) {
+    status.textContent = 'Enter a valid direct video URL before creating your link.';
     status.classList.add('error');
-    fileInput.click();
+    urlInput.focus();
     return;
   }
+
   const s = settings();
-  const body = new FormData();
-  body.append('video', selectedFile);
-  uploadButton.disabled = true;
-  uploadButton.innerHTML = '<span>Uploading video…</span><span class="spinner"></span>';
-  status.textContent = 'Uploading securely. Keep this page open for a moment…';
+  const params = new URLSearchParams({
+    src: videoUrl,
+    accent: s.accent.slice(1),
+    radius: s.radius,
+    controls: String(s.controls),
+    loop: String(s.loop),
+    autoplay: String(s.autoplay)
+  });
+  const base = `${location.protocol}//${location.host}`;
+  const shareUrl = `${base}/watch?${params}`;
+  const embedUrl = `${base}/embed?${params}`;
+
+  document.querySelector('#share-link').value = shareUrl;
+  document.querySelector('#embed-code').value = `<iframe src="${embedUrl}" title="Video player" width="640" height="360" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  document.querySelector('#share-panel').hidden = false;
+  document.querySelector('#share-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  status.textContent = 'Your share and embed links are ready';
   status.classList.remove('error');
-  try {
-    const response = await fetch('/api/videos', { method: 'POST', body });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Upload failed. Please try again.');
-    const params = new URLSearchParams({ accent: s.accent.slice(1), radius: s.radius, controls: String(s.controls), loop: String(s.loop), autoplay: String(s.autoplay) });
-    const base = `${location.protocol}//${location.host}`;
-    const shareUrl = `${base}/watch/${encodeURIComponent(result.id)}?${params}`;
-    const embedUrl = `${base}/embed/${encodeURIComponent(result.id)}?${params}`;
-    document.querySelector('#share-link').value = shareUrl;
-    document.querySelector('#embed-code').value = `<iframe src="${embedUrl}" title="${selectedFile.name.replace(/[&<>"']/g, '')}" width="640" height="360" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
-    document.querySelector('#share-panel').hidden = false;
-    document.querySelector('#share-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    status.textContent = `Uploaded ${result.name} · ${(result.size / (1024 * 1024)).toFixed(1)} MB`;
-  } catch (error) {
-    status.textContent = error.message;
-    status.classList.add('error');
-  } finally {
-    uploadButton.disabled = false;
-    uploadButton.innerHTML = '<span>Upload &amp; get link</span><span>↗</span>';
-  }
 });
 
 document.querySelectorAll('.copy-button').forEach(button => button.addEventListener('click', async () => {
@@ -112,4 +101,5 @@ document.querySelectorAll('.copy-button').forEach(button => button.addEventListe
   button.textContent = 'Copied!';
   setTimeout(() => { button.textContent = old; }, 1400);
 }));
+
 applyPreviewSettings();

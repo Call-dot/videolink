@@ -5,15 +5,9 @@
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "server.js" },
-    { "src": "/watch/(.*)", "dest": "server.js" },
-    { "src": "/embed/(.*)", "dest": "server.js" },
+    { "src": "/watch", "dest": "server.js" },
+    { "src": "/embed", "dest": "server.js" },
     { "src": "/health", "dest": "server.js" },
     { "src": "/(.*)", "dest": "/public/$1" }
-  ],
-  "functions": {
-    "server.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }
