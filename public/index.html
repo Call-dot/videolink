@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>VideoLink — make it yours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">▶</span><span>video<span class="brand-light">link</span></span></a>
+    <span class="top-note"><span class="status-dot"></span> YOUR VIDEO, YOUR RULES</span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE VIDEO SHARING</div>
+      <h1>Make a video.<br><span>Make it yours.</span></h1>
+      <p class="intro-copy">Upload once, style your player, and share it anywhere on the web.</p>
+      <div class="steps"><div class="step active"><span>01</span> Upload</div><i></i><div class="step"><span>02</span> Customize</div><i></i><div class="step"><span>03</span> Share</div></div>
+      <div class="mini-note"><span class="sparkle">✳</span><span>One link. Everywhere.<small>Your video looks right at home on any site.</small></span></div>
+    </section>
+
+    <section class="workspace" aria-label="Video uploader and customization">
+      <div class="workspace-top"><div><div class="card-kicker">VIDEO STUDIO</div><h2>Build your player</h2></div><span class="step-count">01 <b>/</b> 03</span></div>
+      <div class="studio-grid">
+        <div class="settings-column">
+          <label class="field-label" for="video-file">Your video</label>
+          <label class="upload-box" id="drop-zone" for="video-file">
+            <input id="video-file" type="file" accept="video/*" hidden>
+            <span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+            <span class="upload-title" id="upload-title">Drop your video here</span>
+            <span class="upload-subtitle" id="upload-subtitle">or <u>browse files</u> · MP4, MOV, WebM</span>
+          </label>
+          <div class="field-label customize-label">Make it yours <span>PLAYER STYLE</span></div>
+          <div class="color-row"><span>Accent color</span><label class="color-picker"><input id="accent" type="color" value="#a6f36a"><span id="accent-value">#A6F36A</span></label></div>
+          <div class="color-swatches" aria-label="Color presets">
+            <button type="button" class="swatch selected" data-color="#a6f36a" aria-label="Lime green"></button><button type="button" class="swatch" data-color="#7c8cff" aria-label="Periwinkle"></button><button type="button" class="swatch" data-color="#ff8e72" aria-label="Coral"></button><button type="button" class="swatch" data-color="#f5c451" aria-label="Yellow"></button><button type="button" class="swatch" data-color="#f385c5" aria-label="Pink"></button>
+          </div>
+          <div class="range-row"><label for="radius">Corner radius</label><span id="radius-value">12px</span></div>
+          <input id="radius" class="range" type="range" min="0" max="28" value="12" aria-label="Corner radius">
+          <div class="toggle-list">
+            <label class="toggle-row"><span>Show video controls</span><input id="controls" type="checkbox" checked><span class="toggle"></span></label>
+            <label class="toggle-row"><span>Loop video</span><input id="loop" type="checkbox"><span class="toggle"></span></label>
+            <label class="toggle-row"><span>Autoplay (muted)</span><input id="autoplay" type="checkbox"><span class="toggle"></span></label>
+          </div>
+          <button type="button" id="upload-button" class="primary-button"><span>Upload &amp; get link</span><span>↗</span></button>
+          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Videos up to 500 MB · MP4, MOV, WebM</p>
+        </div>
+        <div class="preview-column">
+          <div class="preview-heading"><span>LIVE PREVIEW</span><span class="live-dot"></span></div>
+          <div class="preview-frame" id="preview-frame">
+            <video id="preview-video" playsinline controls></video>
+            <div class="preview-empty" id="preview-empty"><div class="preview-play">▶</div><span>Your preview appears here</span><small>Choose a video to see it in action</small></div>
+          </div>
+          <div class="preview-caption"><span id="preview-filename">No video selected</span><span>16:9</span></div>
+          <div class="preview-tip"><span>✦</span> Your style travels with your embed link.</div>
+        </div>
+      </div>
+      <section id="share-panel" class="share-panel" hidden aria-live="polite">
+        <div class="share-heading"><div><div class="card-kicker">READY TO GO</div><h3>Your video is live</h3></div><span class="share-check">✓</span></div>
+        <div class="share-field"><label for="share-link">SHARE LINK</label><div><input id="share-link" readonly><button type="button" class="copy-button" data-copy="share-link">Copy</button></div></div>
+        <div class="share-field"><label for="embed-code">EMBED CODE</label><div class="embed-input"><textarea id="embed-code" readonly rows="2"></textarea><button type="button" class="copy-button" data-copy="embed-code">Copy</button></div></div>
+        <p class="share-footnote">Paste the embed code into your website to show your video player.</p>
+      </section>
+    </section>
+    <footer>Made for sharing <span>✳</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
