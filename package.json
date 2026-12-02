@@ -1,17 +1,7 @@
 {
-  "name": "videolink",
+  "name": "video-embed-app",
   "version": "1.0.0",
-  "private": true,
-  "description": "Create customizable video embeds from YouTube, Vimeo, or direct video links.",
-  "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "build": "node -e \"console.log('Static app ready')\""
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
-  }
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.19.2" }
 }
