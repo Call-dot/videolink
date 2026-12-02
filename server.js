@@ -3,9 +3,10 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-app.set('trust proxy', true);
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+const PLYR_VERSION = '3.7.8';
 
 function resolveSource(value) {
   let url;
@@ -14,7 +15,6 @@ function resolveSource(value) {
 
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
   let match;
-
   if (host === 'youtu.be') {
     match = url.pathname.match(/^\/([\w-]{11})\/?$/);
     if (match) return { provider: 'youtube', id: match[1] };
@@ -27,18 +27,16 @@ function resolveSource(value) {
     match = url.pathname.match(/^\/(?:video\/)?(\d+)\/?$/);
     if (match) return { provider: 'vimeo', id: match[1] };
   }
-  if (/\.(mp4|webm|ogg|mov)$/i.test(url.pathname)) {
-    return { provider: 'file', url: url.href };
-  }
+  if (/\.(mp4|webm|ogg|mov)$/i.test(url.pathname)) return { provider: 'file', url: url.href };
   return null;
 }
 
 function normalize(input = {}) {
-  const radiusValue = Number.parseInt(input.radius, 10);
+  const radius = Number.parseInt(input.radius, 10);
   return {
     title: String(input.title || 'Video').slice(0, 100),
     color: /^#[0-9a-f]{6}$/i.test(input.color) ? input.color : '#a6f36a',
-    radius: Number.isFinite(radiusValue) ? Math.min(Math.max(radiusValue, 0), 48) : 12,
+    radius: Number.isFinite(radius) ? Math.min(Math.max(radius, 0), 48) : 12,
     autoplay: input.autoplay === true,
     muted: input.muted === true,
     loop: input.loop === true,
@@ -65,8 +63,7 @@ function decodeConfig(token) {
   try {
     const payload = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
-    const videoUrl = String(payload.u || '');
-    const source = resolveSource(videoUrl);
+    const source = resolveSource(String(payload.u || ''));
     if (!source) return null;
     return {
       ...normalize({
@@ -85,38 +82,60 @@ function decodeConfig(token) {
   }
 }
 
-function buildPlayerSrc(source, options) {
-  const params = new URLSearchParams();
-  const flag = value => value ? '1' : '0';
-
-  if (source.provider === 'youtube') {
-    params.set('autoplay', flag(options.autoplay));
-    params.set('mute', flag(options.muted || options.autoplay));
-    params.set('loop', flag(options.loop));
-    params.set('controls', flag(options.controls));
-    if (options.loop) params.set('playlist', source.id);
-    return `https://www.youtube-nocookie.com/embed/${source.id}?${params}`;
-  }
-  if (source.provider === 'vimeo') {
-    params.set('autoplay', flag(options.autoplay));
-    params.set('muted', flag(options.muted || options.autoplay));
-    params.set('loop', flag(options.loop));
-    params.set('controls', flag(options.controls));
-    return `https://player.vimeo.com/video/${source.id}?${params}`;
-  }
-  return null;
-}
-
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
+
+function mediaMarkup(source, options) {
+  const muted = options.muted || options.autoplay;
+  if (source.provider === 'file') {
+    return `<video id="player" playsinline preload="metadata"${options.autoplay ? ' autoplay' : ''}${muted ? ' muted' : ''}${options.loop ? ' loop' : ''}><source src="${escapeHtml(source.url)}"></video>`;
+  }
+  return `<div id="player" data-plyr-provider="${source.provider}" data-plyr-embed-id="${escapeHtml(source.id)}"></div>`;
+}
+
+function renderPlayerPage(config, full) {
+  const scriptConfig = JSON.stringify({
+    provider: config.source.provider,
+    autoplay: config.autoplay,
+    muted: config.muted || config.autoplay,
+    loop: config.loop,
+    controls: config.controls
+  }).replace(/</g, '\\u003c');
+
+  const layout = full
+    ? `body{margin:0;padding:24px;box-sizing:border-box;font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh}.box{width:min(960px,95vw)}h1{font-size:1.2rem;font-weight:500;margin:0 0 .75rem}.frame{aspect-ratio:16/9;border-radius:${config.radius}px}`
+    : `html,body{margin:0;width:100%;height:100%;background:#000}.frame{height:100%;border-radius:${config.radius}px}`;
+
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(config.title)}</title>
+<link rel="stylesheet" href="https://cdn.plyr.io/${PLYR_VERSION}/plyr.css">
+<style>${layout}.frame{overflow:hidden;position:relative;width:100%;--plyr-color-main:${config.color}}.frame .plyr{height:100%;border-radius:${config.radius}px}.frame .plyr__video-wrapper{height:100%}.frame .plyr video,.frame .plyr iframe{height:100%}</style>
+</head><body>${full ? `<main class="box"><h1>${escapeHtml(config.title)}</h1>` : ''}<div class="frame">${mediaMarkup(config.source, config)}</div>${full ? '</main>' : ''}
+<script src="https://cdn.plyr.io/${PLYR_VERSION}/plyr.polyfilled.js"></script>
+<script>
+  const CFG = ${scriptConfig};
+  const controls = CFG.controls ? ['play-large','play','progress','current-time','duration','mute','volume','settings','fullscreen'] : [];
+  const player = new Plyr('#player', {
+    controls,
+    autoplay: CFG.autoplay,
+    muted: CFG.muted,
+    loop: { active: CFG.loop },
+    clickToPlay: true,
+    keyboard: { focused: true, global: false },
+    settings: ['speed'],
+    speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+    youtube: { noCookie: true, rel: 0, iv_load_policy: 3, modestbranding: 1 },
+    vimeo: { byline: false, portrait: false, title: false, transparent: false }
+  });
+</script></body></html>`;
+}
 
 app.post('/api/embeds', (req, res) => {
   const videoUrl = String(req.body?.videoUrl || '').trim();
   if (!resolveSource(videoUrl)) {
     return res.status(400).json({ error: 'Unsupported URL. Use YouTube, Vimeo, or a direct MP4/WebM/OGG/MOV link.' });
   }
-
   const config = normalize(req.body?.options);
   const token = encodeConfig(videoUrl, config);
   if (token.length > 4000) return res.status(400).json({ error: 'Video URL is too long.' });
@@ -131,28 +150,13 @@ app.post('/api/embeds', (req, res) => {
 app.get('/embed/:token', (req, res) => {
   const config = decodeConfig(req.params.token);
   if (!config) return res.status(404).send('Invalid embed link');
-
-  const { source, color, radius, title } = config;
-  const providerSrc = buildPlayerSrc(source, config);
-  const player = providerSrc
-    ? `<iframe src="${escapeHtml(providerSrc)}" title="${escapeHtml(title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
-    : `<video src="${escapeHtml(source.url)}" ${config.controls ? 'controls' : ''} ${config.autoplay ? 'autoplay' : ''} ${config.muted || config.autoplay ? 'muted' : ''} ${config.loop ? 'loop' : ''} playsinline></video>`;
-
-  res.type('html').send(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title>
-<style>html,body{margin:0;width:100%;height:100%;background:#000}.wrap{position:relative;width:100%;height:100%;overflow:hidden;border-radius:${radius}px;box-shadow:inset 0 0 0 3px ${color}}iframe,video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}</style></head>
-<body><div class="wrap">${player}</div></body></html>`);
+  res.type('html').send(renderPlayerPage(config, false));
 });
 
 app.get('/e/:token', (req, res) => {
   const config = decodeConfig(req.params.token);
   if (!config) return res.status(404).send('Invalid embed link');
-  const token = escapeHtml(req.params.token);
-
-  res.type('html').send(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(config.title)}</title>
-<style>body{margin:0;padding:24px;box-sizing:border-box;font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh}.box{width:min(960px,95vw)}h1{font-size:1.2rem;font-weight:500}iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:${config.radius}px}</style></head>
-<body><main class="box"><h1>${escapeHtml(config.title)}</h1><iframe src="/embed/${token}" title="${escapeHtml(config.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></main></body></html>`);
+  res.type('html').send(renderPlayerPage(config, true));
 });
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
