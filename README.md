@@ -2,9 +2,9 @@
 
 Create a customized player from a YouTube, Vimeo, or direct video URL, then share it or embed it on another site. Embed settings travel inside the generated URL, so this works on Vercel without a database or upload storage.
 
-## Deploy to Vercel
+## View online
 
-Import `Call-dot/videolink` at `https://vercel.com/new`. No environment variables or storage service are required.
+https://videolink-mu.vercel.app/
 
 ## Local development
 
