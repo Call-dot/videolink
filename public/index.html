@@ -5,215 +5,169 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Video Embed Builder</title>
   <style>
-    :root {
-      --bg: #f4f4f7;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
-      --accent: #6d28d9;
-      --error: #b91c1c;
-    }
+    :root { --bg:#f4f4f7; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#d1d5db; --accent:#6d28d9; --error:#b91c1c; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container { max-width: 720px; margin: 3rem auto; padding: 0 1rem; }
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05);
-    }
-    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
-    .subtitle { margin: 0 0 1.5rem; color: var(--muted); }
-
-    .field { margin-bottom: 1.1rem; }
-    .field label {
-      display: block;
-      font-weight: 600;
-      font-size: .9rem;
-      margin-bottom: .35rem;
-    }
-    input[type=text], input[type=number] {
-      width: 100%;
-      padding: .6rem .75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font: inherit;
-      background: #fff;
-    }
-    input[type=text]:focus, input[type=number]:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: -1px;
-      border-color: transparent;
-    }
-    input[type=color] {
-      width: 3rem;
-      height: 2.4rem;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: none;
-      cursor: pointer;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .inline { display: flex; align-items: center; gap: .6rem; }
-    .hex { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-
-    .options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .5rem 1.25rem;
-      margin: .5rem 0 1.25rem;
-    }
-    .options label {
-      display: flex;
-      align-items: center;
-      gap: .4rem;
-      font-size: .95rem;
-      cursor: pointer;
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: .65rem 1.3rem;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { filter: brightness(1.08); }
-    button:disabled { opacity: .6; cursor: wait; }
-    button.secondary {
-      background: #e5e7eb;
-      color: var(--text);
-      padding: .5rem .9rem;
-      font-size: .85rem;
-    }
-
-    .error { color: var(--error); margin-top: 1rem; min-height: 1.2em; font-size: .95rem; }
-
-    .result {
-      display: none;
-      margin-top: 1.75rem;
-      border-top: 1px solid var(--border);
-      padding-top: 1.5rem;
-    }
-    .result.show { display: block; }
-    .result-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: .4rem;
-    }
-    .result-head span { font-weight: 600; font-size: .9rem; }
-    .copy-row { margin-bottom: 1.1rem; }
-    .copy-row input, .copy-row textarea {
-      width: 100%;
-      padding: .55rem .7rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font: .85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: #f9fafb;
-      color: var(--text);
-    }
-    .copy-row textarea { resize: vertical; min-height: 70px; }
-
-    .preview {
-      margin-top: .5rem;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #000;
-      aspect-ratio: 16 / 9;
-    }
-    .preview iframe { width: 100%; height: 100%; border: 0; display: block; }
-
-    @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr; }
-      .card { padding: 1.25rem; }
-    }
+    body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .container { max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    .card { background:var(--card); border-radius:12px; padding:2rem; box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.05); }
+    h1 { margin:0 0 .25rem; font-size:1.6rem; }
+    h2 { font-size:1rem; margin:1.75rem 0 .6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .subtitle { margin:0 0 1.5rem; color:var(--muted); }
+    .field { margin-bottom:1.05rem; }
+    .field label, .label { display:block; font-weight:600; font-size:.9rem; margin-bottom:.35rem; }
+    input[type=text], input[type=number], select {
+      width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:#fff; }
+    input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+    .swatches { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .swatch { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--border); cursor:pointer; padding:0; }
+    .swatch.on { box-shadow:0 0 0 2px var(--text); }
+    input[type=color] { width:2.4rem; height:2.4rem; padding:0; border:1px solid var(--border); border-radius:8px; background:none; cursor:pointer; }
+    .hex { font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--muted); font-size:.9rem; }
+    .options { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; margin:.5rem 0 1rem; }
+    .options label { display:flex; align-items:center; gap:.4rem; font-size:.95rem; cursor:pointer; }
+    .hint { font-size:.8rem; color:var(--muted); margin-top:.3rem; }
+    button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:.7rem 1.4rem; font:inherit; font-weight:600; cursor:pointer; }
+    button:hover { filter:brightness(1.08); }
+    button:disabled { opacity:.6; cursor:wait; }
+    button.secondary { background:#e5e7eb; color:var(--text); padding:.45rem .9rem; font-size:.85rem; }
+    .error { color:var(--error); margin-top:1rem; min-height:1.2em; font-size:.95rem; }
+    .result { display:none; margin-top:1.75rem; border-top:1px solid var(--border); padding-top:1.5rem; }
+    .result.show { display:block; }
+    .row-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
+    .row-head span { font-weight:600; font-size:.9rem; }
+    .copy-row { margin-bottom:1.1rem; }
+    .copy-row input, .copy-row textarea { width:100%; padding:.55rem .7rem; border:1px solid var(--border); border-radius:8px;
+      font:.85rem ui-monospace,Menlo,Consolas,monospace; background:#f9fafb; color:var(--text); }
+    .copy-row textarea { resize:vertical; min-height:80px; }
+    .preview-wrap { border-radius:12px; overflow:hidden; background:#000; width:100%; }
+    .preview-wrap iframe { width:100%; height:100%; border:0; display:block; }
+    @media (max-width:600px) { .grid,.grid3 { grid-template-columns:1fr; } .card { padding:1.25rem; } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Video Embed Builder</h1>
-      <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link and get a shareable embed.</p>
+<div class="container">
+  <div class="card">
+    <h1>Video Embed Builder</h1>
+    <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link. Get a shareable page and an embed code.</p>
 
+    <div class="field">
+      <label for="url">Video URL</label>
+      <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=… or https://example.com/video.mp4">
+    </div>
+
+    <h2>Appearance</h2>
+    <div class="grid">
       <div class="field">
-        <label for="url">Video URL</label>
-        <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4">
+        <label for="title">Title</label>
+        <input type="text" id="title" value="My video" maxlength="100">
       </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="title">Title</label>
-          <input type="text" id="title" value="My video">
-        </div>
-        <div class="field">
-          <label for="radius">Corner radius (px)</label>
-          <input type="number" id="radius" value="12" min="0" max="48">
-        </div>
+      <div class="field">
+        <label for="aspect">Aspect ratio</label>
+        <select id="aspect">
+          <option value="16:9" selected>16:9 (widescreen)</option>
+          <option value="4:3">4:3</option>
+          <option value="1:1">1:1 (square)</option>
+          <option value="9:16">9:16 (vertical)</option>
+        </select>
       </div>
+    </div>
 
+    <div class="grid">
       <div class="field">
         <label>Accent color</label>
-        <div class="inline">
-          <input type="color" id="color" value="#6d28d9">
+        <div class="swatches" id="swatches">
+          <button class="swatch on" style="background:#6d28d9" data-c="#6d28d9" type="button" aria-label="Purple"></button>
+          <button class="swatch" style="background:#2563eb" data-c="#2563eb" type="button" aria-label="Blue"></button>
+          <button class="swatch" style="background:#059669" data-c="#059669" type="button" aria-label="Green"></button>
+          <button class="swatch" style="background:#dc2626" data-c="#dc2626" type="button" aria-label="Red"></button>
+          <button class="swatch" style="background:#f59e0b" data-c="#f59e0b" type="button" aria-label="Amber"></button>
+          <button class="swatch" style="background:#111827" data-c="#111827" type="button" aria-label="Black"></button>
+          <input type="color" id="color" value="#6d28d9" aria-label="Custom color">
           <span class="hex" id="colorHex">#6d28d9</span>
         </div>
       </div>
-
-      <div class="options">
-        <label><input type="checkbox" id="autoplay"> Autoplay</label>
-        <label><input type="checkbox" id="muted"> Muted</label>
-        <label><input type="checkbox" id="loop"> Loop</label>
-        <label><input type="checkbox" id="controls" checked> Show controls</label>
+      <div class="field">
+        <label for="radius">Corner radius (px)</label>
+        <input type="number" id="radius" value="12" min="0" max="48">
       </div>
+    </div>
 
-      <button id="create">Create embed</button>
-      <div class="error" id="err"></div>
+    <div class="field">
+      <label for="poster">Poster image URL <span style="font-weight:400;color:var(--muted)">(optional, direct files only)</span></label>
+      <input type="text" id="poster" placeholder="https://example.com/thumbnail.jpg">
+    </div>
 
-      <div class="result" id="out">
-        <div class="result-head">
-          <span>Share link</span>
-          <button class="secondary" data-copy="link">Copy</button>
-        </div>
-        <div class="copy-row"><input type="text" id="link" readonly></div>
+    <h2>Playback</h2>
+    <div class="grid3">
+      <div class="field">
+        <label for="start">Start at (seconds)</label>
+        <input type="number" id="start" value="0" min="0" max="86400">
+      </div>
+      <div class="field">
+        <label for="speed">Default speed</label>
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+    </div>
 
-        <div class="result-head">
-          <span>Embed code</span>
-          <button class="secondary" data-copy="code">Copy</button>
-        </div>
-        <div class="copy-row"><textarea id="code" readonly></textarea></div>
+    <div class="options">
+      <label><input type="checkbox" id="autoplay"> Autoplay (starts muted)</label>
+      <label><input type="checkbox" id="loop"> Loop</label>
+      <label><input type="checkbox" id="controls" checked> Show controls</label>
+      <label><input type="checkbox" id="showSpeed" checked> Speed menu</label>
+      <label><input type="checkbox" id="showFullscreen" checked> Fullscreen button</label>
+    </div>
 
-        <span style="font-weight:600;font-size:.9rem">Preview</span>
-        <div class="preview">
-          <iframe id="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-        </div>
+    <button id="create" type="button">Create embed</button>
+    <div class="error" id="err"></div>
+
+    <div class="result" id="out">
+      <div class="row-head"><span>Share link</span><button class="secondary" type="button" data-copy="link">Copy</button></div>
+      <div class="copy-row"><input type="text" id="link" readonly></div>
+
+      <div class="row-head"><span>Embed code</span><button class="secondary" type="button" data-copy="code">Copy</button></div>
+      <div class="copy-row"><textarea id="code" readonly></textarea></div>
+
+      <div class="label">Preview</div>
+      <div class="preview-wrap" id="previewWrap">
+        <iframe id="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
   </div>
+</div>
 
 <script>
   const $ = (id) => document.getElementById(id);
+  const ASPECT = { '16:9': 16/9, '4:3': 4/3, '1:1': 1, '9:16': 9/16 };
 
-  $('color').addEventListener('input', (e) => {
-    $('colorHex').textContent = e.target.value;
-  });
+  function setColor(c) {
+    $('color').value = c;
+    $('colorHex').textContent = c;
+    document.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.c === c));
+  }
+  document.querySelectorAll('.swatch').forEach((s) =>
+    s.addEventListener('click', () => setColor(s.dataset.c)));
+  $('color').addEventListener('input', (e) => setColor(e.target.value));
+
+  function applyPreviewRatio() {
+    $('previewWrap').style.aspectRatio = String(ASPECT[$('aspect').value] || 16/9);
+  }
+  $('aspect').addEventListener('change', applyPreviewRatio);
+  applyPreviewRatio();
 
   $('create').addEventListener('click', async () => {
     const btn = $('create');
     $('err').textContent = '';
     btn.disabled = true;
-    btn.textContent = 'Creating...';
+    btn.textContent = 'Creating…';
 
     const body = {
       videoUrl: $('url').value,
@@ -221,10 +175,15 @@
         title: $('title').value,
         color: $('color').value,
         radius: $('radius').value,
+        aspect: $('aspect').value,
+        poster: $('poster').value,
+        start: $('start').value,
+        speed: $('speed').value,
         autoplay: $('autoplay').checked,
-        muted: $('muted').checked,
         loop: $('loop').checked,
         controls: $('controls').checked,
+        showSpeed: $('showSpeed').checked,
+        showFullscreen: $('showFullscreen').checked,
       },
     };
 
@@ -243,7 +202,7 @@
       $('out').classList.add('show');
     } catch (err) {
       $('err').textContent = err instanceof TypeError
-        ? 'Could not reach the server. Is it running on localhost:3000?'
+        ? 'Could not reach the server. Check your connection and try again.'
         : err.message;
     } finally {
       btn.disabled = false;
@@ -254,10 +213,10 @@
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = $(btn.dataset.copy);
-      target.select();
       try {
         await navigator.clipboard.writeText(target.value);
       } catch {
+        target.select();
         document.execCommand('copy');
       }
       btn.textContent = 'Copied!';
