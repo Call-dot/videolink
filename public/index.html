@@ -2,72 +2,272 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
-  <title>VideoLink — make it yours</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Video Embed Builder</title>
+  <style>
+    :root {
+      --bg: #f4f4f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #6d28d9;
+      --error: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 3rem auto; padding: 0 1rem; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05);
+    }
+    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+    .subtitle { margin: 0 0 1.5rem; color: var(--muted); }
+
+    .field { margin-bottom: 1.1rem; }
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: .35rem;
+    }
+    input[type=text], input[type=number] {
+      width: 100%;
+      padding: .6rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      background: #fff;
+    }
+    input[type=text]:focus, input[type=number]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: transparent;
+    }
+    input[type=color] {
+      width: 3rem;
+      height: 2.4rem;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .inline { display: flex; align-items: center; gap: .6rem; }
+    .hex { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.25rem;
+      margin: .5rem 0 1.25rem;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .95rem;
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: .65rem 1.3rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: .6; cursor: wait; }
+    button.secondary {
+      background: #e5e7eb;
+      color: var(--text);
+      padding: .5rem .9rem;
+      font-size: .85rem;
+    }
+
+    .error { color: var(--error); margin-top: 1rem; min-height: 1.2em; font-size: .95rem; }
+
+    .result {
+      display: none;
+      margin-top: 1.75rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+    .result.show { display: block; }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .4rem;
+    }
+    .result-head span { font-weight: 600; font-size: .9rem; }
+    .copy-row { margin-bottom: 1.1rem; }
+    .copy-row input, .copy-row textarea {
+      width: 100%;
+      padding: .55rem .7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: .85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f9fafb;
+      color: var(--text);
+    }
+    .copy-row textarea { resize: vertical; min-height: 70px; }
+
+    .preview {
+      margin-top: .5rem;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+    .preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark">▶</span><span>video<span class="brand-light">link</span></span></a>
-    <span class="top-note"><span class="status-dot"></span> YOUR VIDEO, YOUR RULES</span>
-  </header>
+  <div class="container">
+    <div class="card">
+      <h1>Video Embed Builder</h1>
+      <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link and get a shareable embed.</p>
 
-  <main class="layout">
-    <section class="intro">
-      <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE VIDEO SHARING</div>
-      <h1>Make a video.<br><span>Make it yours.</span></h1>
-      <p class="intro-copy">Paste a YouTube, Vimeo, or video file link, style your player, and share it anywhere on the web.</p>
-      <div class="steps"><div class="step active"><span>01</span> Add link</div><i></i><div class="step"><span>02</span> Customize</div><i></i><div class="step"><span>03</span> Share</div></div>
-      <div class="mini-note"><span class="sparkle">✳</span><span>One link. Everywhere.<small>Your video looks right at home on any site.</small></span></div>
-    </section>
+      <div class="field">
+        <label for="url">Video URL</label>
+        <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=... or https://example.com/video.mp4">
+      </div>
 
-    <section class="workspace" aria-label="Video URL and customization">
-      <div class="workspace-top"><div><div class="card-kicker">VIDEO STUDIO</div><h2>Build your player</h2></div><span class="step-count">01 <b>/</b> 03</span></div>
-      <div class="studio-grid">
-        <div class="settings-column">
-          <label class="field-label" for="video-url">Video link</label>
-          <div class="url-box"><span class="url-icon" aria-hidden="true">↗</span><input id="video-url" type="url" placeholder="YouTube, Vimeo, or direct .mp4 URL" autocomplete="url"></div>
-          <label class="field-label" for="video-title" style="margin-top:12px">Player title</label>
-          <input id="video-title" class="title-input" type="text" value="My video" maxlength="100" placeholder="My video">
-          <div class="field-label customize-label">Make it yours <span>PLAYER STYLE</span></div>
-          <div class="color-row"><span>Accent color</span><label class="color-picker"><input id="accent" type="color" value="#a6f36a"><span id="accent-value">#A6F36A</span></label></div>
-          <div class="color-swatches" aria-label="Color presets">
-            <button type="button" class="swatch selected" data-color="#a6f36a" aria-label="Lime green"></button><button type="button" class="swatch" data-color="#7c8cff" aria-label="Periwinkle"></button><button type="button" class="swatch" data-color="#ff8e72" aria-label="Coral"></button><button type="button" class="swatch" data-color="#f5c451" aria-label="Yellow"></button><button type="button" class="swatch" data-color="#f385c5" aria-label="Pink"></button>
-          </div>
-          <div class="range-row"><label for="radius">Corner radius</label><span id="radius-value">12px</span></div>
-          <input id="radius" class="range" type="range" min="0" max="48" value="12" aria-label="Corner radius">
-          <div class="toggle-list">
-            <label class="toggle-row"><span>Show video controls</span><input id="controls" type="checkbox" checked><span class="toggle"></span></label>
-            <label class="toggle-row"><span>Loop video</span><input id="loop" type="checkbox"><span class="toggle"></span></label>
-            <label class="toggle-row"><span>Autoplay</span><input id="autoplay" type="checkbox"><span class="toggle"></span></label>
-            <label class="toggle-row"><span>Muted</span><input id="muted" type="checkbox"><span class="toggle"></span></label>
-          </div>
-          <button type="button" id="upload-button" class="primary-button"><span>Create share link</span><span>↗</span></button>
-          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Supports YouTube, Vimeo, MP4, WebM, and OGG</p>
+      <div class="grid">
+        <div class="field">
+          <label for="title">Title</label>
+          <input type="text" id="title" value="My video">
         </div>
-        <div class="preview-column">
-          <div class="preview-heading"><span>LIVE PREVIEW</span><span class="live-dot"></span></div>
-          <div class="preview-frame" id="preview-frame">
-            <video id="preview-video" playsinline controls></video>
-            <div class="preview-empty" id="preview-empty"><div class="preview-play">▶</div><span>Your preview appears here</span><small>Paste a video link to see it in action</small></div>
-          </div>
-          <div class="preview-caption"><span id="preview-filename">No video link added</span><span>16:9</span></div>
-          <div class="preview-tip"><span>✦</span> Your style travels with your embed link.</div>
+        <div class="field">
+          <label for="radius">Corner radius (px)</label>
+          <input type="number" id="radius" value="12" min="0" max="48">
         </div>
       </div>
-      <section id="share-panel" class="share-panel" hidden aria-live="polite">
-        <div class="share-heading"><div><div class="card-kicker">READY TO GO</div><h3>Your player is ready</h3></div><span class="share-check">✓</span></div>
-        <div class="share-field"><label for="share-link">SHARE LINK</label><div><input id="share-link" readonly><button type="button" class="copy-button" data-copy="share-link">Copy</button></div></div>
-        <div class="share-field"><label for="embed-code">EMBED CODE</label><div class="embed-input"><textarea id="embed-code" readonly rows="2"></textarea><button type="button" class="copy-button" data-copy="embed-code">Copy</button></div></div>
-        <p class="share-footnote">Paste the iframe embed code into your website to show your customized player.</p>
-      </section>
-    </section>
-    <footer>Made for sharing <span>✳</span></footer>
-  </main>
-  <script src="/app.js"></script>
+
+      <div class="field">
+        <label>Accent color</label>
+        <div class="inline">
+          <input type="color" id="color" value="#6d28d9">
+          <span class="hex" id="colorHex">#6d28d9</span>
+        </div>
+      </div>
+
+      <div class="options">
+        <label><input type="checkbox" id="autoplay"> Autoplay</label>
+        <label><input type="checkbox" id="muted"> Muted</label>
+        <label><input type="checkbox" id="loop"> Loop</label>
+        <label><input type="checkbox" id="controls" checked> Show controls</label>
+      </div>
+
+      <button id="create">Create embed</button>
+      <div class="error" id="err"></div>
+
+      <div class="result" id="out">
+        <div class="result-head">
+          <span>Share link</span>
+          <button class="secondary" data-copy="link">Copy</button>
+        </div>
+        <div class="copy-row"><input type="text" id="link" readonly></div>
+
+        <div class="result-head">
+          <span>Embed code</span>
+          <button class="secondary" data-copy="code">Copy</button>
+        </div>
+        <div class="copy-row"><textarea id="code" readonly></textarea></div>
+
+        <span style="font-weight:600;font-size:.9rem">Preview</span>
+        <div class="preview">
+          <iframe id="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $('color').addEventListener('input', (e) => {
+    $('colorHex').textContent = e.target.value;
+  });
+
+  $('create').addEventListener('click', async () => {
+    const btn = $('create');
+    $('err').textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Creating...';
+
+    const body = {
+      videoUrl: $('url').value,
+      options: {
+        title: $('title').value,
+        color: $('color').value,
+        radius: $('radius').value,
+        autoplay: $('autoplay').checked,
+        muted: $('muted').checked,
+        loop: $('loop').checked,
+        controls: $('controls').checked,
+      },
+    };
+
+    try {
+      const res = await fetch('/api/embeds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+
+      $('link').value = data.link;
+      $('code').value = data.embedCode;
+      $('preview').src = data.link.replace('/e/', '/embed/');
+      $('out').classList.add('show');
+    } catch (err) {
+      $('err').textContent = err instanceof TypeError
+        ? 'Could not reach the server. Is it running on localhost:3000?'
+        : err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create embed';
+    }
+  });
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = $(btn.dataset.copy);
+      target.select();
+      try {
+        await navigator.clipboard.writeText(target.value);
+      } catch {
+        document.execCommand('copy');
+      }
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1200);
+    });
+  });
+
+  $('url').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('create').click();
+  });
+</script>
 </body>
 </html>
