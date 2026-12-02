@@ -10,13 +10,15 @@
     body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
     .container { max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
     .card { background:var(--card); border-radius:12px; padding:2rem; box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.05); }
+    .head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
     h1 { margin:0 0 .25rem; font-size:1.6rem; }
     h2 { font-size:1rem; margin:1.75rem 0 .6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
     .subtitle { margin:0 0 1.5rem; color:var(--muted); }
     .field { margin-bottom:1.05rem; }
     .field label, .label { display:block; font-weight:600; font-size:.9rem; margin-bottom:.35rem; }
+    .optional { font-weight:400; color:var(--muted); }
     input[type=text], input[type=number], select {
-      width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:#fff; }
+      width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:#fff; color:var(--text); }
     input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
     .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
@@ -27,11 +29,11 @@
     .hex { font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--muted); font-size:.9rem; }
     .options { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; margin:.5rem 0 1rem; }
     .options label { display:flex; align-items:center; gap:.4rem; font-size:.95rem; cursor:pointer; }
-    .hint { font-size:.8rem; color:var(--muted); margin-top:.3rem; }
     button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:.7rem 1.4rem; font:inherit; font-weight:600; cursor:pointer; }
     button:hover { filter:brightness(1.08); }
     button:disabled { opacity:.6; cursor:wait; }
     button.secondary { background:#e5e7eb; color:var(--text); padding:.45rem .9rem; font-size:.85rem; }
+    button.ghost { background:none; color:var(--muted); padding:.3rem .5rem; font-size:.85rem; text-decoration:underline; }
     .error { color:var(--error); margin-top:1rem; min-height:1.2em; font-size:.95rem; }
     .result { display:none; margin-top:1.75rem; border-top:1px solid var(--border); padding-top:1.5rem; }
     .result.show { display:block; }
@@ -41,16 +43,32 @@
     .copy-row input, .copy-row textarea { width:100%; padding:.55rem .7rem; border:1px solid var(--border); border-radius:8px;
       font:.85rem ui-monospace,Menlo,Consolas,monospace; background:#f9fafb; color:var(--text); }
     .copy-row textarea { resize:vertical; min-height:80px; }
-    .preview-wrap { border-radius:12px; overflow:hidden; background:#000; width:100%; }
-    .preview-wrap iframe { width:100%; height:100%; border:0; display:block; }
+    .preview-wrap { border-radius:12px; overflow:hidden; background:#000; width:100%; position:relative; }
+    .preview-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+    details.prefs { margin-top:1.5rem; border:1px solid var(--border); border-radius:10px; padding:.85rem 1rem; }
+    details.prefs summary { cursor:pointer; font-weight:600; }
+    details.prefs .inner { margin-top:.9rem; }
+    .actions { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+    .recent { list-style:none; padding:0; margin:0; }
+    .recent li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.5rem 0; border-bottom:1px solid #eef0f3; font-size:.9rem; }
+    .recent li:last-child { border-bottom:0; }
+    .recent .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .recent .d { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+    .empty { color:var(--muted); font-size:.9rem; }
+    .toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#111827; color:#fff; padding:.5rem 1rem; border-radius:8px; font-size:.9rem; opacity:0; transition:opacity .2s; pointer-events:none; }
+    .toast.show { opacity:1; }
     @media (max-width:600px) { .grid,.grid3 { grid-template-columns:1fr; } .card { padding:1.25rem; } }
   </style>
 </head>
 <body>
 <div class="container">
   <div class="card">
-    <h1>Video Embed Builder</h1>
-    <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link. Get a shareable page and an embed code.</p>
+    <div class="head">
+      <div>
+        <h1>Video Embed Builder</h1>
+        <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link. Get a shareable page and an embed code.</p>
+      </div>
+    </div>
 
     <div class="field">
       <label for="url">Video URL</label>
@@ -66,7 +84,7 @@
       <div class="field">
         <label for="aspect">Aspect ratio</label>
         <select id="aspect">
-          <option value="16:9" selected>16:9 (widescreen)</option>
+          <option value="16:9">16:9 (widescreen)</option>
           <option value="4:3">4:3</option>
           <option value="1:1">1:1 (square)</option>
           <option value="9:16">9:16 (vertical)</option>
@@ -78,7 +96,7 @@
       <div class="field">
         <label>Accent color</label>
         <div class="swatches" id="swatches">
-          <button class="swatch on" style="background:#6d28d9" data-c="#6d28d9" type="button" aria-label="Purple"></button>
+          <button class="swatch" style="background:#6d28d9" data-c="#6d28d9" type="button" aria-label="Purple"></button>
           <button class="swatch" style="background:#2563eb" data-c="#2563eb" type="button" aria-label="Blue"></button>
           <button class="swatch" style="background:#059669" data-c="#059669" type="button" aria-label="Green"></button>
           <button class="swatch" style="background:#dc2626" data-c="#dc2626" type="button" aria-label="Red"></button>
@@ -95,7 +113,7 @@
     </div>
 
     <div class="field">
-      <label for="poster">Poster image URL <span style="font-weight:400;color:var(--muted)">(optional, direct files only)</span></label>
+      <label for="poster">Poster image URL <span class="optional">(optional)</span></label>
       <input type="text" id="poster" placeholder="https://example.com/thumbnail.jpg">
     </div>
 
@@ -124,9 +142,12 @@
       <label><input type="checkbox" id="controls" checked> Show controls</label>
       <label><input type="checkbox" id="showSpeed" checked> Speed menu</label>
       <label><input type="checkbox" id="showFullscreen" checked> Fullscreen button</label>
+      <label><input type="checkbox" id="showLoading" checked> Loading screen</label>
     </div>
 
-    <button id="create" type="button">Create embed</button>
+    <div class="actions">
+      <button id="create" type="button">Create embed</button>
+    </div>
     <div class="error" id="err"></div>
 
     <div class="result" id="out">
@@ -141,12 +162,50 @@
         <iframe id="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
+
+    <h2>Recent links</h2>
+    <ul class="recent" id="recent"></ul>
+    <div class="empty" id="recentEmpty">No links yet. Created embeds appear here.</div>
+
+    <details class="prefs">
+      <summary>Preferences</summary>
+      <div class="inner">
+        <p class="subtitle" style="margin:0 0 .75rem">Your settings are saved in this browser and restored on your next visit.</p>
+        <div class="actions">
+          <button class="secondary" type="button" id="resetPrefs">Reset to defaults</button>
+          <button class="ghost" type="button" id="clearRecent">Clear recent links</button>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script>
   const $ = (id) => document.getElementById(id);
   const ASPECT = { '16:9': 16/9, '4:3': 4/3, '1:1': 1, '9:16': 9/16 };
+  const PREFS_KEY = 'vb-prefs';
+  const RECENT_KEY = 'vb-recent';
+  const MAX_RECENT = 5;
+
+  const DEFAULTS = {
+    title: 'My video', color: '#6d28d9', radius: 12, aspect: '16:9',
+    start: 0, poster: '', speed: 1,
+    autoplay: false, loop: false, controls: true,
+    showSpeed: true, showFullscreen: true, showLoading: true,
+  };
+  const CHECKBOXES = ['autoplay', 'loop', 'controls', 'showSpeed', 'showFullscreen', 'showLoading'];
+  const FIELDS = ['title', 'aspect', 'radius', 'start', 'poster', 'speed', ...CHECKBOXES];
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
+  }
 
   function setColor(c) {
     $('color').value = c;
@@ -154,14 +213,133 @@
     document.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.c === c));
   }
   document.querySelectorAll('.swatch').forEach((s) =>
-    s.addEventListener('click', () => setColor(s.dataset.c)));
-  $('color').addEventListener('input', (e) => setColor(e.target.value));
+    s.addEventListener('click', () => { setColor(s.dataset.c); savePrefs(); }));
+  $('color').addEventListener('input', (e) => { setColor(e.target.value); savePrefs(); });
 
   function applyPreviewRatio() {
     $('previewWrap').style.aspectRatio = String(ASPECT[$('aspect').value] || 16/9);
   }
   $('aspect').addEventListener('change', applyPreviewRatio);
-  applyPreviewRatio();
+
+  function readForm() {
+    const o = {};
+    FIELDS.forEach((f) => {
+      const el = $(f);
+      o[f] = CHECKBOXES.includes(f) ? el.checked : el.value;
+    });
+    o.color = $('color').value;
+    return o;
+  }
+
+  function writeForm(o) {
+    const d = { ...DEFAULTS, ...o };
+    FIELDS.forEach((f) => {
+      const el = $(f);
+      if (CHECKBOXES.includes(f)) el.checked = !!d[f];
+      else el.value = d[f];
+    });
+    setColor(d.color || DEFAULTS.color);
+    applyPreviewRatio();
+  }
+
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(readForm())); } catch {}
+  }
+
+  function loadPrefs() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch {}
+    writeForm(saved);
+  }
+
+  FIELDS.forEach((f) => {
+    $(f).addEventListener('input', savePrefs);
+    $(f).addEventListener('change', savePrefs);
+  });
+
+  $('resetPrefs').addEventListener('click', () => {
+    writeForm(DEFAULTS);
+    savePrefs();
+    toast('Settings reset to defaults');
+  });
+
+  function getRecent() {
+    try {
+      const value = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(value) ? value.filter(item => item && typeof item.link === 'string').slice(0, MAX_RECENT) : [];
+    } catch { return []; }
+  }
+
+  function addRecent(entry) {
+    const list = [entry, ...getRecent().filter((r) => r.link !== entry.link)].slice(0, MAX_RECENT);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+    renderRecent();
+  }
+
+  function renderRecent() {
+    const list = getRecent();
+    const ul = $('recent');
+    ul.replaceChildren();
+    $('recentEmpty').style.display = list.length ? 'none' : 'block';
+
+    list.forEach((r) => {
+      const li = document.createElement('li');
+      const info = document.createElement('div');
+      info.style.minWidth = '0';
+      const title = document.createElement('div');
+      title.className = 't';
+      title.textContent = r.title || 'Video';
+      const date = document.createElement('div');
+      date.className = 'd';
+      date.textContent = r.created ? new Date(r.created).toLocaleString() : '';
+      info.append(title, date);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const open = document.createElement('button');
+      open.className = 'secondary';
+      open.type = 'button';
+      open.textContent = 'Open';
+      open.addEventListener('click', () => window.open(r.link, '_blank', 'noopener'));
+      const copy = document.createElement('button');
+      copy.className = 'secondary';
+      copy.type = 'button';
+      copy.textContent = 'Copy link';
+      copy.addEventListener('click', () => copyText(r.link));
+      actions.append(open, copy);
+      li.append(info, actions);
+      ul.append(li);
+    });
+  }
+
+  $('clearRecent').addEventListener('click', () => {
+    try { localStorage.removeItem(RECENT_KEY); } catch {}
+    renderRecent();
+    toast('Recent links cleared');
+  });
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Copied');
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = $(btn.dataset.copy);
+      await copyText(target.value);
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1200);
+    });
+  });
 
   $('create').addEventListener('click', async () => {
     const btn = $('create');
@@ -169,21 +347,23 @@
     btn.disabled = true;
     btn.textContent = 'Creating…';
 
+    const f = readForm();
     const body = {
       videoUrl: $('url').value,
       options: {
-        title: $('title').value,
-        color: $('color').value,
-        radius: $('radius').value,
-        aspect: $('aspect').value,
-        poster: $('poster').value,
-        start: $('start').value,
-        speed: $('speed').value,
-        autoplay: $('autoplay').checked,
-        loop: $('loop').checked,
-        controls: $('controls').checked,
-        showSpeed: $('showSpeed').checked,
-        showFullscreen: $('showFullscreen').checked,
+        title: f.title,
+        color: f.color,
+        radius: f.radius,
+        aspect: f.aspect,
+        poster: f.poster,
+        start: f.start,
+        speed: f.speed,
+        autoplay: f.autoplay,
+        loop: f.loop,
+        controls: f.controls,
+        showSpeed: f.showSpeed,
+        showFullscreen: f.showFullscreen,
+        showLoading: f.showLoading,
       },
     };
 
@@ -199,7 +379,9 @@
       $('link').value = data.link;
       $('code').value = data.embedCode;
       $('preview').src = data.link.replace('/e/', '/embed/');
+      $('previewWrap').style.aspectRatio = String(ASPECT[f.aspect] || 16/9);
       $('out').classList.add('show');
+      addRecent({ link: data.link, title: f.title || 'Video', created: new Date().toISOString() });
     } catch (err) {
       $('err').textContent = err instanceof TypeError
         ? 'Could not reach the server. Check your connection and try again.'
@@ -210,23 +392,12 @@
     }
   });
 
-  document.querySelectorAll('[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const target = $(btn.dataset.copy);
-      try {
-        await navigator.clipboard.writeText(target.value);
-      } catch {
-        target.select();
-        document.execCommand('copy');
-      }
-      btn.textContent = 'Copied!';
-      setTimeout(() => (btn.textContent = 'Copy'), 1200);
-    });
-  });
-
   $('url').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') $('create').click();
   });
+
+  loadPrefs();
+  renderRecent();
 </script>
 </body>
 </html>
