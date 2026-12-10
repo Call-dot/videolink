@@ -15,7 +15,7 @@ input:not([type=checkbox]):not([type=color]), select, textarea { width: 100%; mi
 input:focus, select:focus, textarea:focus { outline: 3px solid #6d28d922; border-color: #6d28d9; }
 input[type=color] { display: block; width: 48px; height: 44px; padding: 3px; border: 1px solid #dfe1e9; border-radius: 9px; background: white; }
 .hint { margin: 7px 0 18px; line-height: 1.5; }
-.fields { display: grid; grid-template-columns: 2fr 1.4fr 90px 1.25fr 1.25fr; gap: 12px; align-items: end; }
+.fields { display: grid; grid-template-columns: 2fr 1.4fr 90px 1.25fr; gap: 12px; align-items: end; }
 .fields label { margin-top: 6px; }
 .checks { display: flex; gap: 12px 24px; flex-wrap: wrap; margin: 22px 0; }
 .checks label { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #525669; font-size: .88rem; font-weight: 500; }
@@ -51,9 +51,6 @@ footer { padding: 0 0 32px; text-align: center; }
 .player { position: relative; width: 100%; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--video-radius, 16px); background: #000; }
 .player iframe, .player video { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
 .player video { accent-color: var(--video-accent, #6d28d9); }
-.player.cursor-crosshair, .player.cursor-crosshair * { cursor: crosshair !important; }
-.player.cursor-none, .player.cursor-none * { cursor: none !important; }
-.player.cursor-dot, .player.cursor-ring { cursor: default; }
 .player-foot { margin-top: 14px; text-align: right; }
 .player-page .error { margin-top: 18px; }
 .player-page .error a { color: #c4a6ff; }

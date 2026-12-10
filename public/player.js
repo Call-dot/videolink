@@ -5,7 +5,6 @@
   const titleNode = document.getElementById('player-title');
   const errorNode = document.getElementById('player-error');
   const ASPECTS = { '16:9': 16 / 9, '4:3': 4 / 3, '1:1': 1, '9:16': 9 / 16 };
-  const CURSORS = new Set(['default', 'crosshair', 'dot', 'ring', 'none']);
 
   function decodeConfig(token) {
     if (!token || !/^[\w-]+$/.test(token)) return null;
@@ -61,11 +60,9 @@
   const aspect = ASPECTS[config.aspect] ? config.aspect : '16:9';
   const color = /^#[0-9a-f]{6}$/i.test(config.color) ? config.color : '#6d28d9';
   const radius = Number.isFinite(Number(config.radius)) ? Math.max(0, Math.min(32, Number(config.radius))) : 16;
-  const cursor = CURSORS.has(config.cursor) ? config.cursor : 'default';
   player.style.setProperty('--video-accent', color);
   player.style.setProperty('--video-radius', `${radius}px`);
   player.style.aspectRatio = String(ASPECTS[aspect]);
-  player.classList.add(`cursor-${cursor}`);
 
   if (source.type === 'youtube' || source.type === 'vimeo') {
     const frame = document.createElement('iframe');

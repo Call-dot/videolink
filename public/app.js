@@ -10,7 +10,6 @@
     try { url = new URL(value.trim()); } catch { return null; }
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
-
     if (host === 'youtu.be') {
       const id = url.pathname.match(/^\/([\w-]{11})\/?$/)?.[1];
       return id ? { type: 'youtube', id } : null;
@@ -94,8 +93,7 @@
     const error = $('error');
     error.textContent = '';
     const rawUrl = $('video-url').value;
-    const source = resolveVideo(rawUrl);
-    if (!source) {
+    if (!resolveVideo(rawUrl)) {
       error.textContent = 'Enter a supported YouTube, Vimeo, or public MP4/WebM/OGG/MOV URL.';
       $('video-url').focus();
       return;
@@ -107,7 +105,6 @@
       aspect: $('aspect').value,
       color: /^#[0-9a-f]{6}$/i.test($('accent').value) ? $('accent').value : '#6d28d9',
       radius: Number($('radius').value),
-      cursor: $('cursor').value,
       controls: $('controls').checked,
       autoplay: $('autoplay').checked,
       loop: $('loop').checked
@@ -116,7 +113,8 @@
     shareUrl.searchParams.set('c', encodeConfig(config));
     const shareLink = shareUrl.href;
     const frameWidth = config.aspect === '9:16' ? 360 : 640;
-    const frameHeight = Math.round(frameWidth / ({ '16:9': 16 / 9, '4:3': 4 / 3, '1:1': 1, '9:16': 9 / 16 }[config.aspect]));
+    const ratios = { '16:9': 16 / 9, '4:3': 4 / 3, '1:1': 1, '9:16': 9 / 16 };
+    const frameHeight = Math.round(frameWidth / ratios[config.aspect]);
     const embed = `<iframe src="${shareLink}" width="${frameWidth}" height="${frameHeight}" style="display:block;width:100%;max-width:${frameWidth}px;aspect-ratio:${config.aspect.replace(':', ' / ')};border:0" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${config.title.replace(/[&<>"']/g, '')}"></iframe>`;
 
     $('share-link').value = shareLink;
@@ -127,7 +125,7 @@
     $('result').hidden = false;
 
     const recent = [{ url: shareLink, title: config.title, created: Date.now() }, ...readRecent().filter((item) => item.url !== shareLink)].slice(0, MAX_RECENT);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* Private browsing/storage disabled. */ }
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* Storage may be disabled. */ }
     renderRecent();
     $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
