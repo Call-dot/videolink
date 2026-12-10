@@ -5,6 +5,11 @@
     { "src": "api/index.js", "use": "@vercel/node" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": ["server.js"]
+    }
+  },
   "routes": [
     { "src": "/api/embeds", "dest": "/api/index.js" },
     { "src": "/e/(.*)", "dest": "/api/index.js" },
