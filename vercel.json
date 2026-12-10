@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api" }
+    { "source": "/api/embeds", "destination": "/api" },
+    { "source": "/e/:token", "destination": "/api" },
+    { "source": "/embed/:token", "destination": "/api" },
+    { "source": "/health", "destination": "/api" }
   ]
 }
