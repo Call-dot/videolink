@@ -1,12 +1,6 @@
 {
   "name": "videolink",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "Create a shareable video page from a YouTube, Vimeo, or direct video URL.",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
-  },
-  "engines": { "node": ">=18" },
-  "dependencies": { "express": "^4.21.2" }
+  "description": "Create a shareable video page from a YouTube, Vimeo, or direct video URL."
 }
