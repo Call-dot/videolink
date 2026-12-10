@@ -2,161 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Video Embed Builder</title>
-  <style>
-    :root { --bg:#f4f4f7; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#d1d5db; --accent:#6d28d9; --error:#b91c1c; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-    .container { max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
-    .card { background:var(--card); border-radius:12px; padding:2rem; box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.05); }
-    h1 { margin:0 0 .25rem; font-size:1.6rem; }
-    h2 { font-size:1rem; margin:1.75rem 0 .6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-    .subtitle { margin:0 0 1.5rem; color:var(--muted); }
-    .field { margin-bottom:1.05rem; }
-    .field label, .label { display:block; font-weight:600; font-size:.9rem; margin-bottom:.35rem; }
-    .optional { font-weight:400; color:var(--muted); }
-    input[type=text], input[type=number], select { width:100%; padding:.6rem .75rem; border:1px solid var(--border); border-radius:8px; font:inherit; background:#fff; color:var(--text); }
-    input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
-    .swatches { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
-    .swatch { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--border); cursor:pointer; padding:0; }
-    .swatch.on { box-shadow:0 0 0 2px var(--text); }
-    input[type=color] { width:2.4rem; height:2.4rem; padding:0; border:1px solid var(--border); border-radius:8px; background:none; cursor:pointer; }
-    .hex { font-family:ui-monospace,Menlo,Consolas,monospace; color:var(--muted); font-size:.9rem; }
-    .options { display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; margin:.5rem 0 1rem; }
-    .options label { display:flex; align-items:center; gap:.4rem; font-size:.95rem; cursor:pointer; }
-    button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:.7rem 1.4rem; font:inherit; font-weight:600; cursor:pointer; }
-    button:hover { filter:brightness(1.08); }
-    button:disabled { opacity:.6; cursor:wait; }
-    button.secondary { background:#e5e7eb; color:var(--text); padding:.45rem .9rem; font-size:.85rem; }
-    button.ghost { background:none; color:var(--muted); padding:.3rem .5rem; font-size:.85rem; text-decoration:underline; }
-    .error { color:var(--error); margin-top:1rem; min-height:1.2em; font-size:.95rem; }
-    .result { display:none; margin-top:1.75rem; border-top:1px solid var(--border); padding-top:1.5rem; }
-    .result.show { display:block; }
-    .row-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:.4rem; }
-    .row-head span { font-weight:600; font-size:.9rem; }
-    .copy-row { margin-bottom:1.1rem; }
-    .copy-row input, .copy-row textarea { width:100%; padding:.55rem .7rem; border:1px solid var(--border); border-radius:8px; font:.85rem ui-monospace,Menlo,Consolas,monospace; background:#f9fafb; color:var(--text); }
-    .copy-row textarea { resize:vertical; min-height:80px; }
-    .preview-wrap { border-radius:12px; overflow:hidden; background:#000; width:100%; position:relative; }
-    .preview-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
-    details.prefs { margin-top:1.5rem; border:1px solid var(--border); border-radius:10px; padding:.85rem 1rem; }
-    details.prefs summary { cursor:pointer; font-weight:600; }
-    details.prefs .inner { margin-top:.9rem; }
-    .actions { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
-    .recent { list-style:none; padding:0; margin:0; }
-    .recent li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.5rem 0; border-bottom:1px solid #eef0f3; font-size:.9rem; }
-    .recent li:last-child { border-bottom:0; }
-    .recent .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .recent .d { color:var(--muted); font-size:.8rem; white-space:nowrap; }
-    .empty { color:var(--muted); font-size:.9rem; }
-    .toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); background:#111827; color:#fff; padding:.5rem 1rem; border-radius:8px; font-size:.9rem; opacity:0; transition:opacity .2s; pointer-events:none; }
-    .toast.show { opacity:1; }
-    @media (max-width:600px) { .grid,.grid3 { grid-template-columns:1fr; } .card { padding:1.25rem; } }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Videolink — share a video</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<div class="container">
-  <div class="card">
-    <h1>Video Embed Builder</h1>
-    <p class="subtitle">Paste a YouTube, Vimeo, or direct MP4/WebM link. Get a shareable page and an embed code.</p>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="/" aria-label="Videolink home"><span class="brand-mark">▶</span> videolink</a><span class="top-note">A simple link to your video</span></header>
+    <section class="card">
+      <p class="eyebrow">VIDEO LINK BUILDER</p>
+      <h1>Make a video easy to share.</h1>
+      <p class="intro">Paste a YouTube, Vimeo, or public video URL. Choose a look, then share a player page.</p>
 
-    <div class="field">
-      <label for="url">Video URL</label>
-      <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=… or https://example.com/video.mp4">
-    </div>
+      <form id="builder" novalidate>
+        <label for="video-url">Video URL</label>
+        <input id="video-url" name="videoUrl" type="url" placeholder="https://youtu.be/… or https://example.com/video.mp4" autocomplete="url" required>
+        <p class="hint">Use a public YouTube, Vimeo, MP4, WebM, OGG, or MOV URL. Videolink creates a share page; it does not host uploaded video files.</p>
 
-    <h2>Appearance</h2>
-    <div class="grid">
-      <div class="field"><label for="title">Title</label><input type="text" id="title" value="My video" maxlength="100"></div>
-      <div class="field"><label for="aspect">Aspect ratio</label><select id="aspect"><option value="16:9">16:9 (widescreen)</option><option value="4:3">4:3</option><option value="1:1">1:1 (square)</option><option value="9:16">9:16 (vertical)</option></select></div>
-    </div>
-
-    <div class="grid">
-      <div class="field">
-        <label>Accent color</label>
-        <div class="swatches" id="swatches">
-          <button class="swatch" style="background:#6d28d9" data-c="#6d28d9" type="button" aria-label="Purple"></button>
-          <button class="swatch" style="background:#2563eb" data-c="#2563eb" type="button" aria-label="Blue"></button>
-          <button class="swatch" style="background:#059669" data-c="#059669" type="button" aria-label="Green"></button>
-          <button class="swatch" style="background:#dc2626" data-c="#dc2626" type="button" aria-label="Red"></button>
-          <button class="swatch" style="background:#f59e0b" data-c="#f59e0b" type="button" aria-label="Amber"></button>
-          <button class="swatch" style="background:#111827" data-c="#111827" type="button" aria-label="Black"></button>
-          <input type="color" id="color" value="#6d28d9" aria-label="Custom color"><span class="hex" id="colorHex">#6d28d9</span>
+        <div class="fields">
+          <div><label for="video-title">Title</label><input id="video-title" maxlength="100" value="My video"></div>
+          <div><label for="aspect">Aspect ratio</label><select id="aspect"><option value="16:9">16:9 widescreen</option><option value="4:3">4:3</option><option value="1:1">Square</option><option value="9:16">Vertical</option></select></div>
+          <div><label for="accent">Accent color</label><input id="accent" type="color" value="#6d28d9"></div>
+          <div><label for="radius">Corner radius</label><select id="radius"><option value="0">Square corners</option><option value="8">8 px</option><option value="16" selected>16 px</option><option value="24">24 px</option></select></div>
+          <div><label for="cursor">Player cursor</label><select id="cursor"><option value="default">Default</option><option value="crosshair">Crosshair</option><option value="dot">Dot</option><option value="ring">Ring</option><option value="none">Hidden</option></select></div>
         </div>
-      </div>
-      <div class="field"><label for="radius">Corner radius (px)</label><input type="number" id="radius" value="12" min="0" max="48"></div>
-    </div>
+        <div class="checks"><label><input id="controls" type="checkbox" checked> Show player controls</label><label><input id="autoplay" type="checkbox"> Autoplay (muted)</label><label><input id="loop" type="checkbox"> Loop video</label></div>
+        <button class="primary" id="create" type="submit">Create share link</button>
+        <p class="error" id="error" role="alert" aria-live="polite"></p>
+      </form>
 
-    <div class="grid">
-      <div class="field"><label for="cursor">Video cursor</label><select id="cursor"><option value="default">Default</option><option value="crosshair">Crosshair</option><option value="dot">Dot (follows mouse)</option><option value="ring">Ring (follows mouse)</option><option value="none">Hidden</option></select></div>
-      <div class="field" style="display:flex;align-items:flex-end"><label style="display:flex;align-items:center;gap:.4rem;font-weight:400;cursor:pointer;margin:0 0 .6rem"><input type="checkbox" id="cursorHide"> Hide cursor after 2 s while playing</label></div>
-    </div>
+      <section id="result" class="result" hidden aria-live="polite">
+        <h2>Your share page is ready</h2>
+        <label for="share-link">Share link</label><div class="copyline"><input id="share-link" readonly><button class="secondary" type="button" data-copy="share-link">Copy</button></div>
+        <label for="embed-code">Embed code</label><div class="copyline"><textarea id="embed-code" readonly rows="3"></textarea><button class="secondary" type="button" data-copy="embed-code">Copy</button></div>
+        <div class="preview-head"><h3>Preview</h3><a id="open-link" target="_blank" rel="noopener">Open in new tab ↗</a></div>
+        <div class="preview" id="preview"><iframe title="Video preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+      </section>
 
-    <div class="field"><label for="poster">Poster image URL <span class="optional">(optional)</span></label><input type="text" id="poster" placeholder="https://example.com/thumbnail.jpg"></div>
-    <h2>Playback</h2>
-    <div class="grid3">
-      <div class="field"><label for="start">Start at (seconds)</label><input type="number" id="start" value="0" min="0" max="86400"></div>
-      <div class="field"><label for="speed">Default speed</label><select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
-    </div>
-
-    <div class="options">
-      <label><input type="checkbox" id="autoplay"> Autoplay (starts muted)</label><label><input type="checkbox" id="loop"> Loop</label><label><input type="checkbox" id="controls" checked> Show controls</label><label><input type="checkbox" id="showSpeed" checked> Speed menu</label><label><input type="checkbox" id="showFullscreen" checked> Fullscreen button</label><label><input type="checkbox" id="showLoading" checked> Loading screen</label>
-    </div>
-    <div class="actions"><button id="create" type="button">Create embed</button></div>
-    <div class="error" id="err"></div>
-
-    <div class="result" id="out">
-      <div class="row-head"><span>Share link</span><button class="secondary" type="button" data-copy="link">Copy</button></div><div class="copy-row"><input type="text" id="link" readonly></div>
-      <div class="row-head"><span>Embed code</span><button class="secondary" type="button" data-copy="code">Copy</button></div><div class="copy-row"><textarea id="code" readonly></textarea></div>
-      <div class="label">Preview</div><div class="preview-wrap" id="previewWrap"><iframe id="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
-    </div>
-
-    <h2>Recent links</h2><ul class="recent" id="recent"></ul><div class="empty" id="recentEmpty">No links yet. Created embeds appear here.</div>
-    <details class="prefs"><summary>Preferences</summary><div class="inner"><p class="subtitle" style="margin:0 0 .75rem">Your settings are saved in this browser and restored on your next visit.</p><div class="actions"><button class="secondary" type="button" id="resetPrefs">Reset to defaults</button><button class="ghost" type="button" id="clearRecent">Clear recent links</button></div></div></details>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
-<script>
-  const $ = id => document.getElementById(id);
-  const ASPECT = { '16:9': 16/9, '4:3': 4/3, '1:1': 1, '9:16': 9/16 };
-  const PREFS_KEY = 'vb-prefs', RECENT_KEY = 'vb-recent', MAX_RECENT = 5;
-  const DEFAULTS = { title:'My video', color:'#6d28d9', radius:12, aspect:'16:9', start:0, poster:'', speed:1, cursor:'default', autoplay:false, loop:false, controls:true, showSpeed:true, showFullscreen:true, showLoading:true, cursorHide:false };
-  const CHECKBOXES = ['autoplay','loop','controls','showSpeed','showFullscreen','showLoading','cursorHide'];
-  const FIELDS = ['title','aspect','radius','start','poster','speed','cursor',...CHECKBOXES];
-  let toastTimer;
-  function toast(message) { const node=$('toast'); node.textContent=message; node.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>node.classList.remove('show'),1400); }
-  function setColor(color) { $('color').value=color; $('colorHex').textContent=color; document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('on',button.dataset.c===color)); }
-  document.querySelectorAll('.swatch').forEach(button=>button.addEventListener('click',()=>{setColor(button.dataset.c);savePrefs();}));
-  $('color').addEventListener('input',event=>{setColor(event.target.value);savePrefs();});
-  function applyPreviewRatio() { $('previewWrap').style.aspectRatio=String(ASPECT[$('aspect').value]||16/9); }
-  $('aspect').addEventListener('change',applyPreviewRatio);
-  function readForm() { const options={}; FIELDS.forEach(field=>{const el=$(field);options[field]=CHECKBOXES.includes(field)?el.checked:el.value;}); options.color=$('color').value; return options; }
-  function writeForm(options) { const values={...DEFAULTS,...options}; FIELDS.forEach(field=>{const el=$(field); if(CHECKBOXES.includes(field))el.checked=!!values[field]; else el.value=values[field];}); setColor(values.color||DEFAULTS.color); applyPreviewRatio(); }
-  function savePrefs() { try { localStorage.setItem(PREFS_KEY,JSON.stringify(readForm())); } catch {} }
-  function loadPrefs() { let saved={}; try { saved=JSON.parse(localStorage.getItem(PREFS_KEY)||'{}'); } catch {} writeForm(saved); }
-  FIELDS.forEach(field=>{ $(field).addEventListener('input',savePrefs); $(field).addEventListener('change',savePrefs); });
-  $('resetPrefs').addEventListener('click',()=>{writeForm(DEFAULTS);savePrefs();toast('Settings reset to defaults');});
-  function getRecent() { try { const list=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]'); return Array.isArray(list)?list.filter(item=>item&&typeof item.link==='string').slice(0,MAX_RECENT):[]; } catch { return []; } }
-  function addRecent(entry) { const list=[entry,...getRecent().filter(item=>item.link!==entry.link)].slice(0,MAX_RECENT); try { localStorage.setItem(RECENT_KEY,JSON.stringify(list)); } catch {} renderRecent(); }
-  function renderRecent() {
-    const list=getRecent(), ul=$('recent'); ul.replaceChildren(); $('recentEmpty').style.display=list.length?'none':'block';
-    list.forEach(item=>{const li=document.createElement('li'),info=document.createElement('div'); info.style.minWidth='0'; const title=document.createElement('div'); title.className='t'; title.textContent=item.title||'Video'; const date=document.createElement('div'); date.className='d'; date.textContent=item.created?new Date(item.created).toLocaleString():''; info.append(title,date); const actions=document.createElement('div'); actions.className='actions'; const open=document.createElement('button'); open.className='secondary'; open.type='button'; open.textContent='Open'; open.addEventListener('click',()=>window.open(item.link,'_blank','noopener')); const copy=document.createElement('button'); copy.className='secondary'; copy.type='button'; copy.textContent='Copy link'; copy.addEventListener('click',()=>copyText(item.link)); actions.append(open,copy); li.append(info,actions); ul.append(li);});
-  }
-  $('clearRecent').addEventListener('click',()=>{try{localStorage.removeItem(RECENT_KEY);}catch{} renderRecent();toast('Recent links cleared');});
-  async function copyText(text) { try { await navigator.clipboard.writeText(text); } catch { const area=document.createElement('textarea'); area.value=text; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); } toast('Copied'); }
-  document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{await copyText($(button.dataset.copy).value);button.textContent='Copied!';setTimeout(()=>button.textContent='Copy',1200);}));
-  $('create').addEventListener('click',async()=>{
-    const button=$('create'); $('err').textContent=''; button.disabled=true; button.textContent='Creating…'; const form=readForm();
-    const body={videoUrl:$('url').value,options:{title:form.title,color:form.color,radius:form.radius,aspect:form.aspect,poster:form.poster,start:form.start,speed:form.speed,cursor:form.cursor,cursorHide:form.cursorHide,autoplay:form.autoplay,loop:form.loop,controls:form.controls,showSpeed:form.showSpeed,showFullscreen:form.showFullscreen,showLoading:form.showLoading}};
-    try { const response=await fetch('/api/embeds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const data=await response.json(); if(!response.ok)throw new Error(data.error||'Something went wrong.'); $('link').value=data.link; $('code').value=data.embedCode; $('preview').src=data.link.replace('/e/','/embed/'); $('previewWrap').style.aspectRatio=String(ASPECT[form.aspect]||16/9); $('out').classList.add('show'); addRecent({link:data.link,title:form.title||'Video',created:new Date().toISOString()}); }
-    catch(error) { $('err').textContent=error instanceof TypeError?'Could not reach the server. Check your connection and try again.':error.message; }
-    finally { button.disabled=false; button.textContent='Create embed'; }
-  });
-  $('url').addEventListener('keydown',event=>{if(event.key==='Enter')$('create').click();});
-  loadPrefs(); renderRecent();
-</script>
+      <section class="recent-section"><div class="preview-head"><h2>Recent links</h2><button class="text-button" id="clear-recent" type="button">Clear</button></div><ul id="recent" class="recent"></ul><p id="recent-empty" class="hint">Links you create are saved in this browser.</p></section>
+    </section>
+    <footer>Links are encoded into the page URL and saved only in your browser’s recent list.</footer>
+  </main>
+  <script src="/app.js" defer></script>
 </body>
 </html>

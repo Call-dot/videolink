@@ -1,21 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "version": 2,
-  "builds": [
-    { "src": "api/index.js", "use": "@vercel/node" },
-    { "src": "public/**", "use": "@vercel/static" }
-  ],
-  "functions": {
-    "api/index.js": {
-      "includeFiles": ["server.js"]
-    }
-  },
-  "routes": [
-    { "src": "/api/embeds", "dest": "/api/index.js" },
-    { "src": "/e/(.*)", "dest": "/api/index.js" },
-    { "src": "/embed/(.*)", "dest": "/api/index.js" },
-    { "src": "/health", "dest": "/api/index.js" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/public/$1" }
-  ]
+  "outputDirectory": "public",
+  "cleanUrls": false
 }
