@@ -1,7 +1,14 @@
-// Compatibility endpoint for older cached Videolink pages. The current builder
-// creates links entirely in the browser, but legacy clients still POST here.
+// Compatibility endpoint for older Videolink pages. This is a native Vercel
+// Node function, so use Node's ServerResponse API rather than Express helpers.
 const ALLOWED_ASPECTS = new Set(['16:9', '4:3', '1:1', '9:16']);
 const ALLOWED_CURSORS = new Set(['default', 'crosshair', 'dot', 'ring', 'none']);
+
+function sendJson(res, statusCode, payload) {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(payload));
+}
 
 function resolveVideo(value) {
   let url;
@@ -30,18 +37,16 @@ function escapeHtml(value) {
 }
 
 module.exports = (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Use POST to create a share link.' });
+    return sendJson(res, 405, { error: 'Use POST to create a share link.' });
   }
 
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : '';
     if (!resolveVideo(videoUrl)) {
-      return res.status(400).json({ error: 'Unsupported URL. Use YouTube, Vimeo, or a direct MP4/WebM/OGG/MOV link.' });
+      return sendJson(res, 400, { error: 'Unsupported URL. Use YouTube, Vimeo, or a direct MP4/WebM/OGG/MOV link.' });
     }
 
     const options = body.options && typeof body.options === 'object' ? body.options : {};
@@ -65,7 +70,7 @@ module.exports = (req, res) => {
     const token = Buffer.from(JSON.stringify(config)).toString('base64url');
     const forwardedHost = req.headers['x-forwarded-host'];
     const host = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.headers.host;
-    if (!host) return res.status(500).json({ error: 'Could not determine the site URL.' });
+    if (!host) return sendJson(res, 500, { error: 'Could not determine the site URL.' });
     const forwardedProto = req.headers['x-forwarded-proto'];
     const protocol = (Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto) || 'https';
     const link = `${protocol}://${host}/player.html?c=${encodeURIComponent(token)}`;
@@ -73,9 +78,9 @@ module.exports = (req, res) => {
     const width = aspect === '9:16' ? 360 : 640;
     const height = Math.round(width / ratio);
     const embedCode = `<iframe src="${link}" width="${width}" height="${height}" style="display:block;width:100%;max-width:${width}px;aspect-ratio:${aspect.replace(':', ' / ')};border:0" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${escapeHtml(title)}"></iframe>`;
-    return res.status(201).json({ link, embedCode });
+    return sendJson(res, 201, { link, embedCode });
   } catch (error) {
     console.error('Failed to create Videolink share URL:', error);
-    return res.status(500).json({ error: 'Could not create the share link. Please try again.' });
+    return sendJson(res, 500, { error: 'Could not create the share link. Please try again.' });
   }
 };
